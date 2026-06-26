@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#BB86FC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BudgetPH">
+<meta name="description" content="Personal budgeting app for the Philippines">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>BudgetPH</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;'-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.modal-sheet{overscroll-behavior:contain}
+html,body{height:100%;width:100%;background:#121212;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:fixed;top:0;left:0;right:0;bottom:0}
+#app{background:#121212;width:100%;height:100%;max-width:100%;border-radius:0;border:none;overflow:hidden;position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;box-shadow:none}
+.screen{display:none;flex-direction:column;flex:1;min-height:0}
+.screen.active{display:flex}
+.scrollable{overflow-y:auto;flex:1;padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.scrollable::-webkit-scrollbar{display:none}
+/* STATUS */
+.status{display:flex;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 22px 0;font-size:12px;color:#444;flex-shrink:0}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 6px;flex-shrink:0}
+.tb-title{font-size:18px;font-weight:600;color:#E0E0E0}
+.ib{width:36px;height:36px;border-radius:50%;background:#1E1E1E;border:0.5px solid #2C2C2C;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.ib i{font-size:17px;color:#A0A0A0}
+.tb-back{display:flex;align-items:center;gap:8px;cursor:pointer;background:none;border:none;padding:0}
+.tb-back i{font-size:20px;color:#A0A0A0}
+.tb-back span{font-size:16px;color:#A0A0A0;font-weight:500}
+/* CARDS */
+.card{background:#1E1E1E;border-radius:18px;border:0.5px solid #2C2C2C;padding:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px;margin-bottom:12px}
+/* NAV */
+.nav{display:flex;background:#161616;border-top:0.5px solid #222;padding:8px 0 calc(16px + env(safe-area-inset-bottom));flex-shrink:0;position:relative;z-index:10}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:#3a3a3a;background:none;border:none;padding:2px 0 0;font-family:inherit}
+.nb.on{color:#BB86FC}
+.nb i{font-size:22px}
+.nb span{font-size:10px;font-weight:500}
+.nb-plus-wrap{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.nb-plus{width:46px;height:46px;border-radius:50%;background:#BB86FC;display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 4px 20px rgba(187,134,252,.4)}
+.nb-plus i{font-size:22px;color:#121212}
+/* HERO */
+.hero{padding:16px 20px 20px;text-align:center}
+.hero-lbl{font-size:12px;color:#555;letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase}
+.hero-bal{font-size:44px;font-weight:600;color:#E0E0E0;letter-spacing:-1.5px;line-height:1}
+.hero-chip{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500}
+/* IE CARDS */
+.ie-card{background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:13px}
+.ie-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ie-ico i{font-size:15px}
+.ie-lbl{font-size:11px;color:#A0A0A0;margin-bottom:3px;font-weight:500}
+.ie-val{font-size:18px;font-weight:600;color:#E0E0E0}
+.ie-sub{font-size:11px;color:#444;margin-top:2px}
+/* SEC */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 10px}
+.sec-hd h3{font-size:14px;font-weight:600;color:#E0E0E0}
+.sec-hd a{font-size:12px;color:#BB86FC;cursor:pointer;font-weight:500}
+/* WALLET SCROLL */
+.wscroll{display:flex;gap:10px;overflow-x:auto;padding:0 20px 4px;scrollbar-width:none}
+.wscroll::-webkit-scrollbar{display:none}
+.wdc{min-width:148px;background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:13px;flex-shrink:0}
+.wdc.sav{border-color:#BB86FC;background:#1A1728}
+.wbadge{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.sav-tag{font-size:9px;padding:2px 6px;border-radius:6px;background:#2A1F3D;color:#BB86FC;font-weight:600;vertical-align:middle;margin-left:4px}
+/* WARN */
+.warn-b{display:flex;align-items:flex-start;gap:9px;background:#2A1A1A;border:0.5px solid #CF6679;border-radius:12px;padding:10px 12px;margin:0 20px 10px}
+.warn-b i{font-size:15px;color:#CF6679;flex-shrink:0;margin-top:1px}
+.warn-b p{font-size:12px;color:#CF6679;line-height:1.5}
+/* ACTION ROW */
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 20px 4px}
+.act{padding:13px;border-radius:14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;border:none;font-family:inherit}
+.act.add{background:#2A1F3D;color:#BB86FC}
+.act.exp{background:#2A1A1E;color:#CF6679}
+/* CAT BAR */
+.cat-bar{display:flex;align-items:center;gap:10px;padding:0 20px;margin-bottom:12px}
+.cb-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cb-ico i{font-size:14px}
+.cb-body{flex:1;min-width:0}
+.cb-top{display:flex;justify-content:space-between;margin-bottom:5px}
+.cb-name{font-size:12px;font-weight:600;color:#E0E0E0}
+.cb-amt{font-size:12px;color:#A0A0A0}
+.cb-track{height:4px;background:#222;border-radius:2px}
+.cb-fill{height:4px;border-radius:2px;transition:width .4s}
+/* TXN */
+.txn-card{background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;margin:0 20px;overflow:hidden}
+.txn-row{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:0.5px solid #1A1A1A}
+.txn-row:last-child{border-bottom:none}
+.txn-ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.txn-nm{font-size:13px;font-weight:600;color:#E0E0E0}
+.txn-meta{font-size:11px;color:#444;margin-top:2px}
+.txn-amt{font-size:13px;font-weight:600;margin-left:auto;white-space:nowrap}
+/* GOALS */
+.goal-c{background:#1E1E1E;border-radius:16px;border:0.5px solid #2C2C2C;padding:15px;margin:0 20px 10px}
+.goal-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.goal-ico i{font-size:16px}
+.goal-pct{padding:3px 9px;border-radius:9px;font-size:11px;font-weight:600;white-space:nowrap}
+.goal-nums{display:flex;justify-content:space-between;font-size:12px;color:#A0A0A0;margin-bottom:5px}
+.goal-nums strong{color:#E0E0E0;font-weight:600}
+.goal-track{height:5px;background:#222;border-radius:3px}
+.goal-fill{height:5px;border-radius:3px;transition:width .4s}
+.goal-acts{display:flex;gap:7px;margin-top:11px}
+.goal-act{flex:1;padding:8px;border-radius:9px;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;border:none;font-family:inherit}
+.goal-act.dep{background:#1A2E1A;color:#4CAF50}
+.goal-act.del{background:#2A1A1A;color:#CF6679}
+/* STATS */
+.stat-card{background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:14px}
+.stat-lbl{font-size:11px;color:#A0A0A0;margin-bottom:4px;font-weight:500}
+.stat-val{font-size:20px;font-weight:600;color:#E0E0E0}
+.stat-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;margin-top:5px}
+.stat-badge.up{background:#1A2E1A;color:#4CAF50}
+.stat-badge.dn{background:#2A1A1E;color:#CF6679}
+/* SCORE CARD */
+.score-card{background:#1A1728;border-radius:18px;border:0.5px solid #BB86FC44;padding:16px;margin:0 20px 12px}
+.score-body{display:flex;align-items:center;gap:16px}
+.score-ring-wrap{position:relative;width:80px;height:80px;flex-shrink:0}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:22px;font-weight:700;color:#E0E0E0}
+.score-den{font-size:10px;color:#555}
+/* SETTINGS */
+.set-group{margin:0 20px 12px;background:#1E1E1E;border-radius:16px;border:0.5px solid #2C2C2C;overflow:hidden}
+.sg-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;color:#444;padding:10px 14px 5px;background:#181818;text-transform:uppercase}
+.sr{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:0.5px solid #181818;cursor:pointer;background:#1E1E1E}
+.sr:last-child{border-bottom:none}
+.sr:active{background:#222}
+.sr-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sr-ico i{font-size:16px}
+.sr-nm{font-size:13px;font-weight:600;color:#E0E0E0}
+.sr-ds{font-size:11px;color:#444;margin-top:1px}
+.sr.danger .sr-nm{color:#CF6679}
+/* TOGGLE */
+.toggle{width:40px;height:22px;border-radius:11px;position:relative;background:#2C2C2C;flex-shrink:0;cursor:pointer;transition:background .2s}
+.toggle.on{background:#BB86FC}
+.tknob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle.on .tknob{left:20px}
+/* FORM */
+.form-card{background:#1E1E1E;border-radius:16px;border:0.5px solid #2C2C2C;padding:16px;margin:0 20px 14px}
+.ff{margin-bottom:12px}
+.ff:last-child{margin-bottom:0}
+.ff label{font-size:11px;font-weight:700;color:#444;letter-spacing:.5px;display:block;margin-bottom:5px;text-transform:uppercase}
+.ff input{width:100%;padding:12px 14px;border:0.5px solid #2C2C2C;border-radius:12px;font-size:14px;background:#181818;color:#E0E0E0;outline:none;font-family:inherit}
+.ff input:focus{border-color:#BB86FC;background:#1E1A2E}
+/* MODAL */
+#modal-layer{display:none;position:fixed;inset:0;z-index:200}
+.modal-overlay{width:100%;height:100%;background:rgba(0,0,0,.75);display:flex;align-items:flex-end}
+.modal-sheet{background:#181818;border-radius:22px 22px 0 0;width:100%;padding:0 0 calc(24px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto}
+.modal-sheet::-webkit-scrollbar{display:none}
+.mh{width:36px;height:4px;background:#2C2C2C;border-radius:2px;margin:12px auto 18px}
+.m-ttl{font-size:17px;font-weight:700;color:#E0E0E0;padding:0 20px;margin-bottom:4px}
+.m-sub{font-size:12px;color:#555;padding:0 20px;margin-bottom:18px}
+.mf{margin:0 20px 12px}
+.mf label{font-size:11px;font-weight:700;color:#444;letter-spacing:.5px;display:block;margin-bottom:5px;text-transform:uppercase}
+.mf select,.mf input[type=text]{width:100%;padding:12px 14px;border:0.5px solid #2C2C2C;border-radius:12px;font-size:16px;background:#222;color:#E0E0E0;outline:none;font-family:inherit}
+.mf select:focus,.mf input:focus{border-color:#BB86FC}
+.m-amt{display:flex;align-items:center;gap:8px;margin:0 20px 12px}
+.m-amt-sym{font-size:20px;font-weight:700;color:#BB86FC}
+.m-amt input{flex:1;padding:12px 14px;border:0.5px solid #2C2C2C;border-radius:12px;font-size:24px;font-weight:700;background:#222;color:#E0E0E0;outline:none;font-family:inherit;-webkit-text-size-adjust:none}
+.m-amt input:focus{border-color:#BB86FC;background:#1E1A2E}
+.cq-row{display:flex;gap:7px;padding:0 20px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.cq-row::-webkit-scrollbar{display:none}
+.cq{padding:8px 13px;border-radius:20px;border:0.5px solid #2C2C2C;background:transparent;color:#A0A0A0;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:inherit}
+.cq i{font-size:14px}
+.cq.on{background:#2A1F3D;color:#BB86FC;border-color:#BB86FC}
+.m-warn{background:#2A1A1A;border:0.5px solid #CF6679;border-radius:12px;padding:10px 13px;margin:0 20px 12px;display:none;align-items:flex-start;gap:8px}
+.m-warn i{font-size:14px;color:#CF6679;flex-shrink:0;margin-top:1px}
+.m-warn span{font-size:12px;color:#CF6679;line-height:1.5}
+.m-acts{display:flex;gap:10px;padding:0 20px;margin-top:4px;padding-bottom:4px}
+.m-acts button{flex:1;padding:13px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+.m-cancel{background:#242424;color:#A0A0A0}
+.m-purple{background:#BB86FC;color:#121212}
+.m-red{background:#CF6679;color:#fff}
+.m-green{background:#4CAF50;color:#121212}
+/* SETUP */
+.setup-wcard{background:#1E1E1E;border:0.5px solid #2C2C2C;border-radius:14px;padding:13px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.setup-wcard.on{border-color:#BB86FC;background:#1E1A2E}
+/* PERIOD TABS */
+.ptab-row{display:flex;gap:4px;padding:0 20px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.ptab-row::-webkit-scrollbar{display:none}
+.ptab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid #2C2C2C;background:transparent;color:#A0A0A0;white-space:nowrap;font-family:inherit}
+.ptab.on{background:#2A1F3D;color:#BB86FC;border-color:#BB86FC}
+/* GOAL TABS */
+.gtab-row{display:flex;background:#181818;border-radius:12px;padding:4px;gap:3px;margin:0 20px 16px}
+.gtab{flex:1;padding:9px;font-size:12px;font-weight:600;border-radius:9px;cursor:pointer;border:none;background:transparent;color:#555;font-family:inherit;transition:all .15s}
+.gtab.on{background:#BB86FC;color:#121212}
+/* AVATAR */
+.avatar{width:66px;height:66px;border-radius:50%;background:#2A1F3D;border:2px solid #BB86FC;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#BB86FC}
+/* LOGIN */
+.login-card{background:#1E1E1E;border:0.5px solid #2C2C2C;border-radius:20px;padding:22px;width:100%}
+.l-field{margin-bottom:12px}
+.l-field label{font-size:11px;font-weight:700;color:#444;letter-spacing:.5px;display:block;margin-bottom:5px;text-transform:uppercase}
+.l-field input{width:100%;padding:12px 14px;border:0.5px solid #2C2C2C;border-radius:12px;font-size:16px;background:#181818;color:#E0E0E0;outline:none;font-family:inherit}
+.l-field input:focus{border-color:#BB86FC;background:#1E1A2E}
+/* TOAST */
+#toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2A2A2A;color:#E0E0E0;font-size:12px;font-weight:600;padding:9px 18px;border-radius:20px;white-space:nowrap;opacity:0;z-index:300;pointer-events:none;transition:opacity .25s;border:0.5px solid #3C3C3C}
+#toast.show{opacity:1}
+/* WALLET GOALS */
+.wg-card{background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:14px;margin:0 20px 10px}
+.wg-card.sav-active{border-color:#BB86FC;background:#1A1728}
+.toggle-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#181818;border-radius:10px;cursor:pointer;margin-bottom:6px}
+.toggle-row span{flex:1;font-size:12px;font-weight:500}
+.min-bal-row{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#181818;border-radius:10px;margin-bottom:6px}
+.min-bal-row label{font-size:12px;color:#A0A0A0;flex:1}
+.min-bal-row input{width:110px;padding:6px 10px;border:0.5px solid #2C2C2C;border-radius:8px;font-size:13px;font-weight:600;background:#222;color:#E0E0E0;outline:none;text-align:right;font-family:inherit}
+.min-bal-row input:focus{border-color:#BB86FC}
+.wg-status{display:flex;align-items:center;gap:6px;font-size:11px;padding:7px 11px;border-radius:8px;font-weight:500}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="toast"></div>
+
+<!-- ══════ LOGIN ══════ -->
+<div class="screen active" id="s-login" style="justify-content:center;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top, #1E1A2E 0%, #121212 60%)">
+  <div style="text-align:center;margin-bottom:28px">
+    <div style="width:60px;height:60px;border-radius:18px;background:#2A1F3D;border:1.5px solid #BB86FC;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:24px;font-weight:700;color:#BB86FC">B</div>
+    <div style="font-size:24px;font-weight:700;color:#E0E0E0;letter-spacing:-.5px">BudgetPH</div>
+    <div style="font-size:13px;color:#555;margin-top:4px">Your money, smarter</div>
+  </div>
+  <div class="login-card">
+    <div style="font-size:17px;font-weight:700;color:#E0E0E0;margin-bottom:3px">Welcome back</div>
+    <div style="font-size:12px;color:#555;margin-bottom:18px">Log in to manage your finances</div>
+    <div class="l-field"><label>Email</label><input id="li-email" type="email" placeholder="juan@email.com"></div>
+    <div class="l-field"><label>Password</label><input id="li-pw" type="password" placeholder="••••••••"></div>
+    <button onclick="doLogin()" style="width:100%;padding:13px;background:#BB86FC;color:#121212;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;box-shadow:0 4px 20px rgba(187,134,252,.3)">Log in</button>
+    <div style="text-align:center;font-size:12px;color:#555;margin-top:13px">New here? <span onclick="doLogin()" style="color:#BB86FC;cursor:pointer;font-weight:600">Create account</span></div>
+  </div>
+</div>
+
+<!-- ══════ SETUP ══════ -->
+<div class="screen" id="s-setup">
+  <div class="scrollable" style="padding:20px">
+    <div style="display:flex;gap:5px;margin-bottom:22px">
+      <div style="height:4px;flex:1;border-radius:2px;background:#BB86FC"></div>
+      <div style="height:4px;flex:1;border-radius:2px;background:#2C2C2C"></div>
+    </div>
+    <div style="font-size:20px;font-weight:700;color:#E0E0E0;margin-bottom:4px">Pick your wallets</div>
+    <div style="font-size:13px;color:#555;margin-bottom:20px">Select accounts you actively use</div>
+    <div style="font-size:10px;font-weight:700;color:#444;letter-spacing:.8px;margin-bottom:10px;text-transform:uppercase">E-Wallets</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px" id="ewallet-grid"></div>
+    <div style="font-size:10px;font-weight:700;color:#444;letter-spacing:.8px;margin-bottom:10px;text-transform:uppercase">Banks</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px" id="bank-grid"></div>
+    <div style="font-size:10px;font-weight:700;color:#444;letter-spacing:.8px;margin-bottom:10px;text-transform:uppercase">Cash</div>
+    <div id="pocket-card" onclick="togglePocket()" style="display:flex;align-items:center;gap:12px;background:#1E1E1E;border:0.5px solid #2C2C2C;border-radius:14px;padding:14px;cursor:pointer;margin-bottom:22px;transition:all .15s">
+      <div style="width:38px;height:38px;border-radius:11px;background:#28221E;display:flex;align-items:center;justify-content:center"><i class="ti ti-coins" style="font-size:18px;color:#EF9F27"></i></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:#E0E0E0">Pocket money / Cash</div><div style="font-size:11px;color:#555;margin-top:2px">Track daily cash spending</div></div>
+      <div id="pocket-check" style="width:22px;height:22px;border-radius:50%;border:0.5px solid #2C2C2C;display:flex;align-items:center;justify-content:center"><i class="ti ti-check" id="pocket-ico" style="font-size:12px;color:#121212;display:none"></i></div>
+    </div>
+    <button onclick="goDash()" style="width:100%;padding:13px;background:#BB86FC;color:#121212;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px;box-shadow:0 4px 20px rgba(187,134,252,.3)">Continue</button>
+    <button onclick="goDash()" style="width:100%;padding:13px;background:transparent;color:#A0A0A0;border:0.5px solid #2C2C2C;border-radius:13px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Skip for now</button>
+  </div>
+</div>
+
+<!-- ══════ DASHBOARD ══════ -->
+<div class="screen" id="s-dash">
+  <div class="scrollable">
+    <div style="background:linear-gradient(180deg,#1E1A2E 0%,#121212 100%)">
+      <div class="status"><span>9:41</span><div style="display:flex;gap:5px;align-items:center"><i class="ti ti-wifi" style="font-size:13px"></i><i class="ti ti-battery-2" style="font-size:13px"></i></div></div>
+      <div class="topbar">
+        <div><div style="font-size:12px;color:#555;margin-bottom:1px">Good morning</div><div style="font-size:18px;font-weight:700;color:#E0E0E0" id="dash-name">Juan</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="ib" onclick="G('s-settings')"><i class="ti ti-settings"></i></div>
+          <div style="width:38px;height:38px;border-radius:50%;background:#2A1F3D;border:1.5px solid #BB86FC;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#BB86FC" id="dash-av">J</div>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="hero-lbl">total balance</div>
+        <div class="hero-bal" id="dash-bal">₱0</div>
+        <div class="hero-chip" id="dash-chip" style="background:#1A2E1A;color:#4CAF50"><i class="ti ti-trending-up" style="font-size:13px"></i><span id="chip-txt">₱0 saved</span></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="ie-card">
+        <div class="ie-ico" style="background:#1A2E1A"><i class="ti ti-arrow-down-left" style="color:#4CAF50"></i></div>
+        <div class="ie-lbl">Income</div>
+        <div class="ie-val" id="dash-income">₱0</div>
+        <div class="ie-sub">Budget added</div>
+      </div>
+      <div class="ie-card">
+        <div class="ie-ico" style="background:#2A1A1E"><i class="ti ti-arrow-up-right" style="color:#CF6679"></i></div>
+        <div class="ie-lbl">Expenses</div>
+        <div class="ie-val" id="dash-exp">₱0</div>
+        <div class="ie-sub">Total spent</div>
+      </div>
+    </div>
+    <div id="warn-zone"></div>
+    <div class="sec-hd"><h3>Wallets</h3></div>
+    <div class="wscroll" id="wallet-scroll"></div>
+    <div class="action-row">
+      <button class="act add" onclick="OM('add')"><i class="ti ti-plus" style="font-size:16px"></i>Add budget</button>
+      <button class="act exp" onclick="OM('exp')"><i class="ti ti-minus" style="font-size:16px"></i>Log expense</button>
+    </div>
+    <div class="sec-hd" style="margin-top:4px"><h3>Spending by category</h3></div>
+    <div id="cat-dash"></div>
+    <div class="score-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="font-size:14px;font-weight:700;color:#E0E0E0">Finance score</div>
+        <div id="score-badge" style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:#2A1F3D;color:#BB86FC">Good</div>
+      </div>
+      <div class="score-body">
+        <div class="score-ring-wrap">
+          <canvas id="score-ring" width="80" height="80" aria-label="Finance score gauge">Score gauge</canvas>
+          <div class="score-center"><div class="score-num" id="score-num">72</div><div class="score-den">/100</div></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:11px;color:#555;margin-bottom:4px">Finance quality</div>
+          <div style="font-size:16px;font-weight:700;color:#E0E0E0;margin-bottom:10px" id="score-quality">Good</div>
+          <div style="height:6px;background:#2C2C2C;border-radius:3px"><div id="score-bar" style="height:6px;border-radius:3px;background:#BB86FC;transition:width .5s;width:72%"></div></div>
+          <div style="font-size:11px;color:#555;margin-top:6px" id="score-tip">Reduce dining to improve your score</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-hd"><h3>Savings goals</h3><a onclick="G('s-goals')">See all</a></div>
+    <div id="dash-goals"></div>
+    <div class="sec-hd"><h3>Recent transactions</h3></div>
+    <div class="txn-card" id="txn-dash"></div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="nav">
+    <button class="nb on" onclick="G('s-dash')"><i class="ti ti-layout-dashboard"></i><span>Home</span></button>
+    <button class="nb" onclick="G('s-analytics')"><i class="ti ti-chart-bar"></i><span>Analytics</span></button>
+    <div class="nb-plus-wrap" onclick="OM('exp')"><div class="nb-plus"><i class="ti ti-plus"></i></div></div>
+    <button class="nb" onclick="G('s-goals')"><i class="ti ti-target"></i><span>Goals</span></button>
+    <button class="nb" onclick="G('s-settings')"><i class="ti ti-settings"></i><span>Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════ ANALYTICS ══════ -->
+<div class="screen" id="s-analytics">
+  <div class="scrollable">
+    <div class="status"><span>9:41</span><div style="display:flex;gap:5px"><i class="ti ti-wifi" style="font-size:13px"></i><i class="ti ti-battery-2" style="font-size:13px"></i></div></div>
+    <div class="topbar"><div class="tb-title">Analytics</div><div class="ib"><i class="ti ti-download"></i></div></div>
+    <div class="row2" id="an-stats"></div>
+    <div style="padding:0 20px;margin-bottom:12px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:700;color:#E0E0E0">Cash flow</div>
+          <div style="display:flex;gap:12px;font-size:11px;color:#A0A0A0">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#BB86FC;border-radius:2px;display:inline-block"></span>Income</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#CF6679;border-radius:2px;display:inline-block"></span>Expenses</span>
+          </div>
+        </div>
+        <div style="position:relative;height:130px"><canvas id="cf-chart" aria-label="Cashflow chart">Cashflow</canvas></div>
+      </div>
+    </div>
+    <div style="padding:0 20px;margin-bottom:12px">
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;color:#E0E0E0;margin-bottom:12px">Expense breakdown</div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="position:relative;width:95px;height:95px;flex-shrink:0">
+            <canvas id="donut-chart" width="95" height="95" aria-label="Expense breakdown donut">Breakdown</canvas>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column">
+              <div style="font-size:12px;font-weight:700;color:#E0E0E0" id="donut-total">₱0</div>
+              <div style="font-size:10px;color:#444">total</div>
+            </div>
+          </div>
+          <div style="flex:1" id="donut-legend"></div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 20px;margin-bottom:8px;font-size:14px;font-weight:700;color:#E0E0E0">By category</div>
+    <div id="cat-an"></div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="nav">
+    <button class="nb" onclick="G('s-dash')"><i class="ti ti-layout-dashboard"></i><span>Home</span></button>
+    <button class="nb on" onclick="G('s-analytics')"><i class="ti ti-chart-bar"></i><span>Analytics</span></button>
+    <div class="nb-plus-wrap" onclick="OM('exp')"><div class="nb-plus"><i class="ti ti-plus"></i></div></div>
+    <button class="nb" onclick="G('s-goals')"><i class="ti ti-target"></i><span>Goals</span></button>
+    <button class="nb" onclick="G('s-settings')"><i class="ti ti-settings"></i><span>Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════ GOALS ══════ -->
+<div class="screen" id="s-goals">
+  <div class="scrollable">
+    <div class="status"><span>9:41</span><div style="display:flex;gap:5px"><i class="ti ti-wifi" style="font-size:13px"></i><i class="ti ti-battery-2" style="font-size:13px"></i></div></div>
+    <div class="topbar">
+      <div class="tb-title">Goals</div>
+      <button onclick="OM('goal')" style="background:#2A1F3D;color:#BB86FC;border:0.5px solid #BB86FC44;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ New goal</button>
+    </div>
+    <div class="gtab-row">
+      <button class="gtab on" id="gt-ov" onclick="switchGT('overall')">Overall goals</button>
+      <button class="gtab" id="gt-wl" onclick="switchGT('wallet')">Wallet goals</button>
+    </div>
+    <div id="overall-goals"></div>
+    <div id="wallet-goals" style="display:none"></div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="nav">
+    <button class="nb" onclick="G('s-dash')"><i class="ti ti-layout-dashboard"></i><span>Home</span></button>
+    <button class="nb" onclick="G('s-analytics')"><i class="ti ti-chart-bar"></i><span>Analytics</span></button>
+    <div class="nb-plus-wrap" onclick="OM('exp')"><div class="nb-plus"><i class="ti ti-plus"></i></div></div>
+    <button class="nb on" onclick="G('s-goals')"><i class="ti ti-target"></i><span>Goals</span></button>
+    <button class="nb" onclick="G('s-settings')"><i class="ti ti-settings"></i><span>Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════ SETTINGS ══════ -->
+<div class="screen" id="s-settings">
+  <div class="scrollable">
+    <div class="status"><span>9:41</span><div style="display:flex;gap:5px"><i class="ti ti-wifi" style="font-size:13px"></i><i class="ti ti-battery-2" style="font-size:13px"></i></div></div>
+    <div class="topbar"><div class="tb-title">Settings</div></div>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:10px 20px 22px;background:#181818;border-bottom:0.5px solid #222;margin-bottom:16px">
+      <div class="avatar" id="set-av">J</div>
+      <div style="font-size:16px;font-weight:700;color:#E0E0E0;margin-top:11px" id="set-name">Juan dela Cruz</div>
+      <div style="font-size:12px;color:#555;margin-top:3px" id="set-email">juan@email.com</div>
+      <div style="font-size:11px;color:#BB86FC;margin-top:5px;font-weight:500">BudgetPH Free</div>
+    </div>
+    <div class="set-group">
+      <div class="sg-lbl">Account</div>
+      <div class="sr" onclick="G('s-account')"><div class="sr-ico" style="background:#1E1A2E"><i class="ti ti-user" style="color:#BB86FC"></i></div><div style="flex:1"><div class="sr-nm">Account settings</div><div class="sr-ds">Name, email, phone</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#333"></i></div>
+      <div class="sr" onclick="G('s-password')"><div class="sr-ico" style="background:#1A2A2A"><i class="ti ti-lock" style="color:#03DAC6"></i></div><div style="flex:1"><div class="sr-nm">Change password</div><div class="sr-ds">Update your password</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#333"></i></div>
+    </div>
+    <div class="set-group">
+      <div class="sg-lbl">Preferences</div>
+      <div class="sr" onclick="showToast('Notifications coming soon')"><div class="sr-ico" style="background:#28221E"><i class="ti ti-bell" style="color:#EF9F27"></i></div><div style="flex:1"><div class="sr-nm">Notifications</div><div class="sr-ds">Savings alerts, reminders</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#333"></i></div>
+      <div class="sr" onclick="showToast('Currency: Philippine Peso ₱')"><div class="sr-ico" style="background:#1E1A2E"><i class="ti ti-currency-peso" style="color:#BB86FC"></i></div><div style="flex:1"><div class="sr-nm">Currency</div><div class="sr-ds">Philippine Peso (₱)</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#333"></i></div>
+      <div class="sr" onclick="showToast('Dark mode active')"><div class="sr-ico" style="background:#1A1A2A"><i class="ti ti-moon" style="color:#6E9EF0"></i></div><div style="flex:1"><div class="sr-nm">Appearance</div><div class="sr-ds">Dark mode</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#333"></i></div>
+    </div>
+    <div class="set-group">
+      <div class="sg-lbl">Data</div>
+      <div class="sr" onclick="showToast('Export coming soon')"><div class="sr-ico" style="background:#1A2A2A"><i class="ti ti-download" style="color:#03DAC6"></i></div><div style="flex:1"><div class="sr-nm">Export data</div><div class="sr-ds">Download as CSV</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#333"></i></div>
+    </div>
+    <div class="set-group">
+      <div class="sg-lbl">Account actions</div>
+      <div class="sr danger" onclick="OM('logout')"><div class="sr-ico" style="background:#2A1A1A"><i class="ti ti-logout" style="color:#CF6679"></i></div><div style="flex:1"><div class="sr-nm">Log out</div><div class="sr-ds">Sign out of BudgetPH</div></div><i class="ti ti-chevron-right" style="font-size:16px;color:#CF6679"></i></div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#333;padding:8px 0 18px">BudgetPH v1.0.0 · Made in the Philippines 🇵🇭</div>
+  </div>
+  <div class="nav">
+    <button class="nb" onclick="G('s-dash')"><i class="ti ti-layout-dashboard"></i><span>Home</span></button>
+    <button class="nb" onclick="G('s-analytics')"><i class="ti ti-chart-bar"></i><span>Analytics</span></button>
+    <div class="nb-plus-wrap" onclick="OM('exp')"><div class="nb-plus"><i class="ti ti-plus"></i></div></div>
+    <button class="nb" onclick="G('s-goals')"><i class="ti ti-target"></i><span>Goals</span></button>
+    <button class="nb on" onclick="G('s-settings')"><i class="ti ti-settings"></i><span>Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════ ACCOUNT SETTINGS ══════ -->
+<div class="screen" id="s-account">
+  <div class="scrollable">
+    <div class="status"><span>9:41</span></div>
+    <div class="topbar"><button class="tb-back" onclick="G('s-settings')"><i class="ti ti-arrow-left"></i><span>Account settings</span></button></div>
+    <div class="form-card">
+      <div class="ff"><label>Full name</label><input id="acc-name" type="text" placeholder="Juan dela Cruz"></div>
+      <div class="ff"><label>Email</label><input id="acc-email" type="email" placeholder="juan@email.com"></div>
+      <div class="ff"><label>Phone</label><input id="acc-phone" type="tel" placeholder="+63 912 345 6789"></div>
+    </div>
+    <div style="padding:0 20px"><button onclick="saveAccount()" style="width:100%;padding:13px;background:#BB86FC;color:#121212;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Save changes</button></div>
+  </div>
+</div>
+
+<!-- ══════ CHANGE PASSWORD ══════ -->
+<div class="screen" id="s-password">
+  <div class="scrollable">
+    <div class="status"><span>9:41</span></div>
+    <div class="topbar"><button class="tb-back" onclick="G('s-settings')"><i class="ti ti-arrow-left"></i><span>Change password</span></button></div>
+    <div class="form-card">
+      <div class="ff"><label>Current password</label><input id="pw-cur" type="password" placeholder="••••••••"></div>
+      <div class="ff"><label>New password</label><input id="pw-new" type="password" placeholder="Min. 8 characters"></div>
+      <div class="ff"><label>Confirm new password</label><input id="pw-cf" type="password" placeholder="Re-enter new password"></div>
+    </div>
+    <div style="padding:0 20px"><button onclick="savePw()" style="width:100%;padding:13px;background:#BB86FC;color:#121212;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Update password</button></div>
+  </div>
+</div>
+
+<!-- ══════ MODAL ══════ -->
+<div id="modal-layer">
+  <div class="modal-overlay" id="modal-overlay" onclick="CM(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="mh"></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ──────────────── DATA ──────────────── */
+var WD={
+  gcash:{n:'GCash',c:'#0070BA',l:'G',b:0,s:0,isSav:false,minB:0},
+  maya:{n:'Maya',c:'#00B14F',l:'M',b:0,s:0,isSav:false,minB:0},
+  seabank:{n:'SeaBank',c:'#FF6B00',l:'S',b:0,s:0,isSav:false,minB:0},
+  gotyme:{n:'GoTyme',c:'#6B21A8',l:'G',b:0,s:0,isSav:false,minB:0},
+  bpi:{n:'BPI',c:'#CC0000',l:'B',b:0,s:0,isSav:false,minB:0},
+  secbank:{n:'Security Bank',c:'#003087',l:'SB',b:0,s:0,isSav:false,minB:0},
+  bdo:{n:'BDO',c:'#E31837',l:'B',b:0,s:0,isSav:false,minB:0},
+  china:{n:'Chinabank',c:'#C8102E',l:'CB',b:0,s:0,isSav:false,minB:0},
+  pocket:{n:'Cash',c:'#854F0B',l:'C',b:0,s:0,isSav:false,minB:0}
+};
+var EIDS=['gcash','maya','seabank','gotyme'];
+var BIDS=['bpi','secbank','bdo','china'];
+var CATS=[
+  {id:'food',n:'Food & dining',ico:'ti-bowl-chopsticks',bg:'#1E1A2E',ic:'#BB86FC',cl:'#BB86FC'},
+  {id:'transport',n:'Transport',ico:'ti-bus',bg:'#1A2A2A',ic:'#03DAC6',cl:'#03DAC6'},
+  {id:'bills',n:'Bills & utilities',ico:'ti-file-invoice',bg:'#2A1A1E',ic:'#CF6679',cl:'#CF6679'},
+  {id:'shopping',n:'Shopping',ico:'ti-shopping-bag',bg:'#1A2E1A',ic:'#4CAF50',cl:'#4CAF50'},
+  {id:'leisure',n:'Leisure',ico:'ti-confetti',bg:'#28221E',ic:'#EF9F27',cl:'#EF9F27'},
+  {id:'health',n:'Health',ico:'ti-heart-rate-monitor',bg:'#1E1E2A',ic:'#6E9EF0',cl:'#6E9EF0'},
+  {id:'other',n:'Other',ico:'ti-dots-circle-horizontal',bg:'#222',ic:'#A0A0A0',cl:'#A0A0A0'}
+];
+var GCOLS=['#4CAF50','#BB86FC','#03DAC6','#EF9F27','#CF6679','#6E9EF0'];
+var sel=[]; var pockOn=false; var selCat='food'; var goals=[]; var txns=[];
+var depIdx=-1; var curMM='add'; var gtab='overall';
+var cfCh=null; var dnCh=null; var scCh=null;
+var curUser={name:'Juan dela Cruz',email:'juan@email.com',phone:''};
+function F(n){return Math.round(n).toLocaleString();}
+function $(id){return document.getElementById(id);}
+function showToast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ──────────────── NAVIGATION ──────────────── */
+function G(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='none';});
+  var el=$(id);el.classList.add('active');el.style.display='flex';el.style.flexDirection='column';
+  var sc=el.querySelector('.scrollable');if(sc)sc.scrollTop=0;
+  if(id==='s-dash')renderDash();
+  if(id==='s-analytics'){renderAnStats();buildCfChart();buildDonut();renderCatBars('cat-an');}
+  if(id==='s-goals')renderGoals();
+  if(id==='s-settings')syncSettings();
+}
+
+/* ──────────────── LOGIN ──────────────── */
+function doLogin(){
+  var em=$('li-email').value||'';
+  var nm=em.split('@')[0]||'Juan';nm=nm.charAt(0).toUpperCase()+nm.slice(1);
+  curUser.name=nm+' dela Cruz';curUser.email=em||curUser.email;
+  $('dash-name').textContent=nm;$('dash-av').textContent=nm.charAt(0).toUpperCase();
+  buildSetupGrids();G('s-setup');
+}
+
+/* ──────────────── SETUP ──────────────── */
+function buildSetupGrids(){
+  $('ewallet-grid').innerHTML=EIDS.map(id=>{var w=WD[id];return`<div class="setup-wcard" data-id="${id}" onclick="toggleSW(this)"><div style="width:40px;height:40px;border-radius:12px;background:${w.c}22;border:0.5px solid ${w.c}44;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:12px;font-weight:700;color:${w.c}">${w.l}</div><div style="font-size:11px;font-weight:600;color:#A0A0A0">${w.n}</div></div>`;}).join('');
+  $('bank-grid').innerHTML=BIDS.map(id=>{var w=WD[id];return`<div class="setup-wcard" data-id="${id}" onclick="toggleSW(this)"><div style="width:40px;height:40px;border-radius:12px;background:${w.c}22;border:0.5px solid ${w.c}44;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:11px;font-weight:700;color:${w.c}">${w.l}</div><div style="font-size:11px;font-weight:600;color:#A0A0A0">${w.n}</div></div>`;}).join('');
+}
+function toggleSW(el){
+  var id=el.dataset.id;var on=el.dataset.on==='1';
+  if(on){el.dataset.on='0';el.style.borderColor='';el.style.background='';sel=sel.filter(x=>x!==id);}
+  else{el.dataset.on='1';el.style.borderColor='#BB86FC';el.style.background='#1E1A2E';if(!sel.includes(id))sel.push(id);}
+}
+function togglePocket(){
+  pockOn=!pockOn;
+  var card=$('pocket-card');var ico=$('pocket-ico');var chk=$('pocket-check');
+  card.style.borderColor=pockOn?'#BB86FC':'#2C2C2C';card.style.background=pockOn?'#1E1A2E':'#1E1E1E';
+  ico.style.display=pockOn?'block':'none';chk.style.background=pockOn?'#BB86FC':'transparent';
+}
+function goDash(){
+  if(pockOn&&!sel.includes('pocket'))sel.push('pocket');
+  if(!sel.length)sel=['gcash'];
+  renderDash();G('s-dash');
+}
+
+/* ──────────────── DASHBOARD ──────────────── */
+function renderDash(){
+  var tb=0,ts=0;sel.forEach(id=>{tb+=WD[id].b;ts+=WD[id].s;});
+  var net=tb-ts;
+  $('dash-bal').textContent='₱'+F(net);
+  $('dash-income').textContent='₱'+F(tb);
+  $('dash-exp').textContent='₱'+F(ts);
+  var pct=tb>0?Math.round((net/tb)*100):0;
+  $('chip-txt').textContent=ts>0?'₱'+F(ts)+' spent this month':'Ready to start budgeting';
+  var chip=$('dash-chip');chip.style.background=net>=0?'#1A2E1A':'#2A1A1A';chip.style.color=net>=0?'#4CAF50':'#CF6679';
+  renderWarnZone();renderWalletScroll();renderCatBars('cat-dash');renderDashGoals();renderTxnDash();updateScore(tb,ts);
+}
+function renderWarnZone(){
+  var z=$('warn-zone');z.innerHTML='';
+  sel.forEach(id=>{var w=WD[id];if(w.isSav&&w.minB>0&&(w.b-w.s)<w.minB){var d=document.createElement('div');d.className='warn-b';d.innerHTML=`<i class="ti ti-alert-triangle"></i><p><strong>${w.n} savings alert!</strong> Balance ₱${F(w.b-w.s)} is below your ₱${F(w.minB)} minimum.</p>`;z.appendChild(d);}});
+}
+function renderWalletScroll(){
+  $('wallet-scroll').innerHTML=sel.map(id=>{var w=WD[id];var pct=w.b>0?Math.min(100,Math.round(w.s/w.b*100)):0;var tag=w.isSav?`<span class="sav-tag">Savings</span>`:'';
+    return`<div class="wdc${w.isSav?' sav':''}"><div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><div class="wbadge" style="background:${w.c}">${w.l}</div><div><div style="font-size:12px;font-weight:600;color:#E0E0E0">${w.n}${tag}</div></div></div><div style="font-size:18px;font-weight:700;color:#E0E0E0">₱${F(w.b-w.s)}</div><div style="font-size:11px;color:#444;margin-top:1px">₱${F(w.s)} spent</div><div style="height:3px;background:#222;border-radius:2px;margin-top:8px"><div style="height:3px;border-radius:2px;background:${w.c};width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+function getCatTotals(){var ct={};txns.forEach(t=>{if(t.type==='out')ct[t.cat]=(ct[t.cat]||0)+t.amt;});return ct;}
+function renderCatBars(elId){
+  var ct=getCatTotals();var total=Object.values(ct).reduce((a,b)=>a+b,0)||1;
+  var cats=CATS.filter(c=>(ct[c.id]||0)>0);
+  var el=$(elId);
+  if(!cats.length){el.innerHTML=`<div style="padding:0 20px 8px;font-size:13px;color:#444">Log expenses to see breakdown</div>`;return;}
+  el.innerHTML=cats.map(c=>{var amt=ct[c.id];var pct=Math.round((amt/total)*100);
+    return`<div class="cat-bar"><div class="cb-ico" style="background:${c.bg}"><i class="ti ${c.ico}" style="color:${c.ic}"></i></div><div class="cb-body"><div class="cb-top"><span class="cb-name">${c.n}</span><span class="cb-amt">₱${F(amt)} · ${pct}%</span></div><div class="cb-track"><div class="cb-fill" style="width:${pct}%;background:${c.cl}"></div></div></div></div>`;
+  }).join('');
+}
+function renderDashGoals(){
+  var el=$('dash-goals');
+  if(!goals.length){el.innerHTML=`<div style="background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:16px;margin:0 20px 12px;text-align:center;font-size:13px;color:#444"><i class="ti ti-target" style="font-size:24px;display:block;margin-bottom:6px;color:#2C2C2C"></i>No goals yet — tap Goals tab to add one</div>`;return;}
+  el.innerHTML=goals.slice(0,2).map((g,i)=>{var pct=g.t>0?Math.min(100,Math.round(g.s/g.t*100)):0;var col=GCOLS[i%GCOLS.length];
+    return`<div style="background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:14px;margin:0 20px 10px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:9px"><div style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:${col}22"><i class="ti ti-target" style="font-size:15px;color:${col}"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:#E0E0E0">${g.n}</div><div style="font-size:11px;color:#444">₱${F(g.s)} / ₱${F(g.t)}</div></div><span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:${col}22;color:${col}">${pct}%</span></div><div style="height:4px;background:#222;border-radius:2px"><div style="height:4px;border-radius:2px;background:${col};width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+function renderTxnDash(){
+  var el=$('txn-dash');
+  if(!txns.length){el.innerHTML=`<div style="padding:16px;text-align:center;font-size:13px;color:#444">No transactions yet</div>`;return;}
+  el.innerHTML=txns.slice(0,6).map(t=>{var w=WD[t.wallet];var c=CATS.find(x=>x.id===t.cat)||CATS[6];var isIn=t.type==='in';var bg=isIn?'#1A2E1A':'#2A1A1E';var ic=isIn?'#4CAF50':'#CF6679';var ac=isIn?'#4CAF50':'#CF6679';var sign=isIn?'+':'-';
+    return`<div class="txn-row"><div class="txn-ico" style="background:${bg}"><i class="ti ${isIn?'ti-arrow-down-left':'ti-arrow-up-right'}" style="color:${ic};font-size:16px"></i></div><div style="flex:1;min-width:0"><div class="txn-nm">${t.note||c.n}</div><div class="txn-meta">${w.n} · ${c.n}</div></div><div class="txn-amt" style="color:${ac}">${sign}₱${F(t.amt)}</div></div>`;
+  }).join('');
+}
+function updateScore(tb,ts){
+  var score=tb>0?Math.min(98,Math.max(20,Math.round(100-(ts/tb)*100*0.7))):72;
+  $('score-num').textContent=score;$('score-bar').style.width=score+'%';
+  var q=score>=90?'Excellent':score>=75?'Great':score>=60?'Good':score>=40?'Fair':'Needs work';
+  $('score-quality').textContent=q;$('score-badge').textContent=q;
+  $('score-tip').textContent=score>=90?'Amazing! Keep it up!':score>=75?'3 of 4 goals on track':score>=60?'Reduce dining to improve score':'Try to spend less than 50% of budget';
+  if(scCh){scCh.destroy();scCh=null;}
+  var ctx=$('score-ring').getContext('2d');
+  scCh=new Chart(ctx,{type:'doughnut',data:{datasets:[{data:[score,100-score],backgroundColor:['#BB86FC','#2C2C2C'],borderWidth:0,circumference:270,rotation:225}]},options:{responsive:false,cutout:'72%',plugins:{legend:{display:false}},animation:{duration:500}}});
+}
+
+/* ──────────────── ANALYTICS ──────────────── */
+function renderAnStats(){
+  var tb=0,ts=0;sel.forEach(id=>{tb+=WD[id].b;ts+=WD[id].s;});
+  var ot=txns.filter(t=>t.type==='out').length;
+  var rate=tb>0?Math.round(((tb-ts)/tb)*100):0;
+  $('an-stats').innerHTML=`<div class="stat-card"><div class="stat-lbl">Total income</div><div class="stat-val">₱${F(tb)}</div><div class="stat-badge up">budgeted</div></div><div class="stat-card"><div class="stat-lbl">Total spent</div><div class="stat-val">₱${F(ts)}</div><div class="stat-badge dn">expenses</div></div><div class="stat-card" style="margin-top:0"><div class="stat-lbl">Net savings</div><div class="stat-val" style="color:#4CAF50">₱${F(tb-ts)}</div><div class="stat-badge up">${rate}% rate</div></div><div class="stat-card" style="margin-top:0"><div class="stat-lbl">Transactions</div><div class="stat-val">${txns.length}</div><div class="stat-badge up">${ot} expenses</div></div>`;
+}
+function buildCfChart(){
+  if(cfCh){cfCh.destroy();cfCh=null;}
+  var labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];var inc=[0,0,0,0,0,0,0];var exp=[0,0,0,0,0,0,0];
+  txns.forEach(t=>{var d=t.time.getDay();d=d===0?6:d-1;if(t.type==='in')inc[d]+=t.amt;else exp[d]+=t.amt;});
+  var ctx=$('cf-chart');if(!ctx)return;
+  cfCh=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Income',data:inc,borderColor:'#BB86FC',backgroundColor:'rgba(187,134,252,.08)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#BB86FC',borderWidth:2},{label:'Expenses',data:exp,borderColor:'#CF6679',backgroundColor:'rgba(207,102,121,.06)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#CF6679',borderWidth:2,borderDash:[4,3]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#2A2A2A',titleColor:'#E0E0E0',bodyColor:'#A0A0A0',borderColor:'#333',borderWidth:1,cornerRadius:10,padding:8,callbacks:{label:c=>`${c.dataset.label}: ₱${Math.round(c.raw).toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{color:'#444',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.03)'},border:{display:false},ticks:{color:'#444',font:{size:10},callback:v=>'₱'+Math.round(v).toLocaleString()}}}}});
+}
+function buildDonut(){
+  if(dnCh){dnCh.destroy();dnCh=null;}
+  var ct=getCatTotals();var cats=CATS.filter(c=>(ct[c.id]||0)>0);
+  var total=cats.reduce((a,c)=>a+(ct[c.id]||0),0);
+  $('donut-total').textContent='₱'+F(total);
+  if(!cats.length){$('donut-legend').innerHTML='<div style="font-size:12px;color:#444">No expenses yet</div>';return;}
+  var vals=cats.map(c=>ct[c.id]);var cols=cats.map(c=>c.cl);
+  var ctx=$('donut-chart');if(!ctx)return;
+  dnCh=new Chart(ctx,{type:'doughnut',data:{datasets:[{data:vals,backgroundColor:cols,borderWidth:2,borderColor:'#1E1E1E'}]},options:{responsive:false,cutout:'66%',plugins:{legend:{display:false}},animation:{duration:400}}});
+  $('donut-legend').innerHTML=cats.map((c,i)=>{var pct=Math.round((vals[i]/total)*100);return`<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#A0A0A0;margin-bottom:6px"><span style="width:8px;height:8px;background:${cols[i]};border-radius:2px;flex-shrink:0"></span>${c.n}<span style="margin-left:auto;color:#E0E0E0;font-weight:600">${pct}%</span></div>`;}).join('');
+}
+
+/* ──────────────── GOALS ──────────────── */
+function renderGoals(){if(gtab==='overall')renderOG();else renderWG();}
+function switchGT(t){
+  gtab=t;
+  var o=$('gt-ov');var w=$('gt-wl');
+  [o,w].forEach(b=>{b.classList.remove('on');});
+  (t==='overall'?o:w).classList.add('on');
+  $('overall-goals').style.display=t==='overall'?'block':'none';
+  $('wallet-goals').style.display=t==='wallet'?'block':'none';
+  renderGoals();
+}
+function renderOG(){
+  var el=$('overall-goals');
+  if(!goals.length){el.innerHTML=`<div style="background:#1E1E1E;border-radius:14px;border:0.5px solid #2C2C2C;padding:2rem;margin:0 20px;text-align:center;font-size:13px;color:#444"><i class="ti ti-target" style="font-size:28px;display:block;margin-bottom:8px;color:#2C2C2C"></i>No goals yet. Tap "+ New goal" to start!</div>`;return;}
+  el.innerHTML=goals.map((g,i)=>{var pct=g.t>0?Math.min(100,Math.round(g.s/g.t*100)):0;var col=GCOLS[i%GCOLS.length];
+    return`<div class="goal-c"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="goal-ico" style="background:${col}22"><i class="ti ti-target" style="color:${col}"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#E0E0E0">${g.n}</div><div style="font-size:11px;color:#444;margin-top:1px">₱${F(g.s)} saved</div></div><span class="goal-pct" style="background:${col}22;color:${col}">${pct}%</span></div><div class="goal-nums"><span>Saved</span><strong>₱${F(g.s)} / ₱${F(g.t)}</strong></div><div class="goal-track"><div class="goal-fill" style="width:${pct}%;background:${col}"></div></div><div class="goal-acts"><button class="goal-act dep" onclick="openDep(${i})"><i class="ti ti-plus" style="font-size:13px"></i>Add savings</button><button class="goal-act del" onclick="delGoal(${i})"><i class="ti ti-trash" style="font-size:13px"></i>Delete</button></div></div>`;
+  }).join('');
+}
+function renderWG(){
+  var el=$('wallet-goals');
+  var html=`<div style="font-size:12px;color:#444;line-height:1.55;background:#1E1E1E;border-radius:12px;border:0.5px solid #2C2C2C;padding:12px 14px;margin:0 20px 12px">Mark a wallet as a savings account and set a minimum balance. You'll get a warning before any expense goes below that limit.</div>`;
+  sel.forEach(id=>{
+    var w=WD[id];var bal=w.b-w.s;var safe=!w.isSav||w.minB<=0||bal>=w.minB;
+    html+=`<div class="wg-card${w.isSav?' sav-active':''}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px"><div class="wbadge" style="background:${w.c}">${w.l}</div><div><div style="font-size:13px;font-weight:700;color:#E0E0E0">${w.n}</div><div style="font-size:11px;color:#444;margin-top:1px">Balance: ₱${F(bal)}</div></div></div>
+      <div class="toggle-row" onclick="tSav('${id}')"><i class="ti ti-piggy-bank" style="font-size:16px;color:${w.isSav?'#BB86FC':'#444'}"></i><span style="color:${w.isSav?'#E0E0E0':'#A0A0A0'}">Mark as savings wallet</span><div class="toggle${w.isSav?' on':''}"><div class="tknob"></div></div></div>`;
+    if(w.isSav){html+=`<div class="min-bal-row"><label>Minimum balance</label><input type="number" value="${w.minB}" min="0" step="100" onchange="setMinB('${id}',this.value)" onclick="event.stopPropagation()"></div>`;
+      html+=`<div class="wg-status" style="background:${safe?'#1A2E1A':'#2A1A1A'};color:${safe?'#4CAF50':'#CF6679'}"><i class="ti ${safe?'ti-shield-check':'ti-alert-triangle'}" style="font-size:14px"></i>${safe?'Balance safe — ₱'+F(bal)+' available':'Below minimum — ₱'+F(bal)+' (min ₱'+F(w.minB)+')'}</div>`;}
+    html+=`</div>`;
+  });
+  el.innerHTML=html;
+}
+function tSav(id){WD[id].isSav=!WD[id].isSav;if(!WD[id].isSav)WD[id].minB=0;renderWG();renderWarnZone();}
+function setMinB(id,v){WD[id].minB=parseFloat(v)||0;renderWG();renderWarnZone();}
+function openDep(i){depIdx=i;OM('deposit');}
+function delGoal(i){goals.splice(i,1);renderGoals();renderDashGoals();showToast('Goal deleted');}
+
+/* ──────────────── MODALS ──────────────── */
+function OM(mode){
+  curMM=mode;var body=$('modal-body');
+  if(mode==='add')body.innerHTML=buildAdd();
+  else if(mode==='exp'){body.innerHTML=buildExp();setTimeout(()=>{renderCPick();chkSavW();},10);}
+  else if(mode==='goal')body.innerHTML=buildGoal();
+  else if(mode==='deposit')body.innerHTML=buildDep();
+  else if(mode==='logout')body.innerHTML=buildLogout();
+  $('modal-layer').style.display='block';
+}
+function CM(e){if(e.target===$('modal-overlay'))closeMod();}
+function closeMod(){$('modal-layer').style.display='none';}
+function wOpts(){return sel.map(id=>`<option value="${id}">${WD[id].n}</option>`).join('');}
+function buildAdd(){return`<div class="m-ttl">Add budget</div><div class="m-sub">Set or top up a wallet balance</div><div class="mf"><label>Wallet</label><select id="m-wallet">${wOpts()}</select></div><div class="m-amt"><div class="m-amt-sym">₱</div><input type="number" id="m-amt" placeholder="0" min="0" step="1"></div><div class="m-acts"><button class="m-cancel" onclick="closeMod()">Cancel</button><button class="m-purple" onclick="confirmAdd()">Add budget</button></div>`;}
+function buildExp(){return`<div class="m-ttl">Log expense</div><div class="m-sub">Record a spend from your wallet</div><div class="mf"><label>Wallet</label><select id="m-wallet" onchange="chkSavW()">${wOpts()}</select></div><div class="m-amt"><div class="m-amt-sym">₱</div><input type="number" id="m-amt" placeholder="0" min="0" step="1" oninput="chkSavW()"></div><div style="font-size:10px;font-weight:700;color:#444;letter-spacing:.6px;padding:0 20px;margin-bottom:7px;text-transform:uppercase">Category</div><div class="cq-row" id="cq-row"></div><div class="mf"><label>Note (optional)</label><input type="text" id="m-note" placeholder="e.g. Jollibee, Angkas, Meralco"></div><div class="m-warn" id="sav-warn"><i class="ti ti-alert-triangle"></i><span id="sav-warn-txt"></span></div><div class="m-acts"><button class="m-cancel" onclick="closeMod()">Cancel</button><button class="m-red" onclick="confirmExp()">Log it</button></div>`;}
+function buildGoal(){return`<div class="m-ttl">New savings goal</div><div class="m-sub">Set a target to work toward</div><div class="mf"><label>Goal name</label><input type="text" id="gm-n" placeholder="e.g. Emergency fund, Japan trip"></div><div class="m-amt"><div class="m-amt-sym">₱</div><input type="number" id="gm-t" placeholder="Target amount" min="0" step="1"></div><div class="m-amt" style="margin-bottom:12px"><div class="m-amt-sym">₱</div><input type="number" id="gm-s" placeholder="Already saved (optional)" min="0" step="1"></div><div class="m-acts"><button class="m-cancel" onclick="closeMod()">Cancel</button><button class="m-green" onclick="addGoal()">Create goal</button></div>`;}
+function buildDep(){var g=goals[depIdx];return`<div class="m-ttl">Add to goal</div><div class="m-sub">Adding toward: ${g.n}</div><div class="m-amt"><div class="m-amt-sym">₱</div><input type="number" id="dep-amt" placeholder="Amount to add" min="0" step="1"></div><div class="m-acts"><button class="m-cancel" onclick="closeMod()">Cancel</button><button class="m-green" onclick="confirmDep()">Add savings</button></div>`;}
+function buildLogout(){return`<div class="m-ttl">Log out</div><div class="m-sub" style="margin-bottom:22px">Are you sure you want to sign out of BudgetPH?</div><div class="m-acts"><button class="m-cancel" onclick="closeMod()">Cancel</button><button class="m-red" onclick="doLogout()">Log out</button></div>`;}
+function renderCPick(){var r=$('cq-row');if(!r)return;r.innerHTML=CATS.map(c=>`<button class="cq${c.id===selCat?' on':''}" onclick="pickC('${c.id}')"><i class="ti ${c.ico}"></i>${c.n}</button>`).join('');}
+function pickC(id){selCat=id;renderCPick();}
+function chkSavW(){
+  var ws=$('m-wallet');var as=$('m-amt');var sw=$('sav-warn');if(!ws||!sw)return;
+  var wid=ws.value;var amt=parseFloat((as||{}).value)||0;
+  if(!wid){sw.style.display='none';return;}
+  var w=WD[wid];if(w.isSav&&w.minB>0&&(w.b-w.s-amt)<w.minB){$('sav-warn-txt').textContent=`This brings ${w.n} to ₱${F(w.b-w.s-amt)} — below your ₱${F(w.minB)} minimum.`;sw.style.display='flex';}
+  else sw.style.display='none';
+}
+function confirmAdd(){var wid=$('m-wallet').value;var amt=parseFloat($('m-amt').value)||0;if(!wid||amt<=0){closeMod();return;}WD[wid].b+=amt;txns.unshift({type:'in',wallet:wid,amt,cat:'other',note:'Budget added',time:new Date()});closeMod();renderDash();showToast('Budget added to '+WD[wid].n);}
+function confirmExp(){var wid=$('m-wallet').value;var amt=parseFloat($('m-amt').value)||0;var note=($('m-note')||{}).value||'';if(!wid||amt<=0){closeMod();return;}WD[wid].s+=amt;txns.unshift({type:'out',wallet:wid,amt,cat:selCat,note,time:new Date()});closeMod();renderDash();showToast('Expense logged');}
+function addGoal(){var n=$('gm-n').value||'My goal';var t=parseFloat($('gm-t').value)||0;var s=parseFloat($('gm-s').value)||0;goals.push({n,t,s});closeMod();renderGoals();renderDashGoals();showToast('Goal created!');}
+function confirmDep(){var amt=parseFloat($('dep-amt').value)||0;if(depIdx>=0&&amt>0)goals[depIdx].s+=amt;closeMod();renderGoals();renderDashGoals();showToast('Savings added!');}
+function doLogout(){closeMod();document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='none';});var l=$('s-login');l.classList.add('active');l.style.display='flex';l.style.flexDirection='column';l.style.justifyContent='center';l.style.alignItems='center';}
+
+/* ──────────────── SETTINGS ──────────────── */
+function syncSettings(){$('set-av').textContent=curUser.name.charAt(0).toUpperCase();$('set-name').textContent=curUser.name;$('set-email').textContent=curUser.email;}
+function saveAccount(){var nm=$('acc-name').value||curUser.name;var em=$('acc-email').value||curUser.email;curUser.name=nm;curUser.email=em;curUser.phone=($('acc-phone').value)||'';$('dash-name').textContent=nm.split(' ')[0];$('dash-av').textContent=nm.charAt(0).toUpperCase();G('s-settings');showToast('Account updated!');}
+function savePw(){var cur=$('pw-cur').value;var nw=$('pw-new').value;var cf=$('pw-cf').value;if(!cur){showToast('Enter your current password');return;}if(nw.length<8){showToast('Password must be 8+ chars');return;}if(nw!==cf){showToast('Passwords do not match');return;}G('s-settings');showToast('Password updated!');}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("sw.js")
+      .then(function(reg) { console.log("BudgetPH SW registered:", reg.scope); })
+      .catch(function(err) { console.log("SW registration failed:", err); });
+  });
+}
+</script>
+</body>
+</html>
